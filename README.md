@@ -238,3 +238,4 @@ POST /api/detect/video
 - [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics)
 - [Flask](https://flask.palletsprojects.com/)
 - [OpenCV](https://opencv.org/)
+"# MaskDetection" 
