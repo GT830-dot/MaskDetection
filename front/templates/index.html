@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>口罩检测系统</title>
+    <link rel="stylesheet" href="../static/style.css?v=6.0">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">M</div>
+                <h1>口罩检测系统</h1>
+            </div>
+            <p class="subtitle">YOLOv8 实时口罩佩戴检测</p>
+        </header>
+
+        <!-- 模式选择 -->
+        <div class="mode-selector">
+            <button class="mode-btn" data-mode="camera" id="cameraBtn">
+                <span class="icon">&#x1F4F7;</span>
+                <span class="text">拍照检测</span>
+            </button>
+            <button class="mode-btn" data-mode="video" id="videoBtn">
+                <span class="icon">&#x1F3A5;</span>
+                <span class="text">实时检测</span>
+            </button>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <!-- 欢迎面板 -->
+            <div id="welcome-panel" class="welcome-panel">
+                <div class="welcome-content">
+                    <div class="welcome-icon">&#x1F637;</div>
+                    <h2>欢迎使用口罩检测系统</h2>
+                    <p>选择下方检测模式开始使用</p>
+                    <div class="mode-tips">
+                        <div class="tip-item">
+                            <span class="tip-icon">&#x1F4F7;</span>
+                            <div class="tip-text">
+                                <h3>拍照检测</h3>
+                                <p>拍摄单张照片进行口罩检测</p>
+                            </div>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">&#x1F3A5;</span>
+                            <div class="tip-text">
+                                <h3>实时检测</h3>
+                                <p>开启摄像头进行连续实时检测</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 拍照模式 -->
+            <div id="camera-mode" class="mode-panel">
+                <div class="camera-container">
+                    <video id="camera-preview" autoplay playsinline></video>
+                    <canvas id="photo-canvas" style="display:none"></canvas>
+                    <button class="capture-btn" id="capture-btn">
+                        <span class="icon">&#x1F4F8;</span>
+                        拍照
+                    </button>
+                </div>
+            </div>
+
+            <!-- 实时检测模式 -->
+            <div id="video-mode" class="mode-panel">
+                <div class="video-container">
+                    <video id="video-stream" autoplay playsinline></video>
+                    <canvas id="video-canvas" style="display:none"></canvas>
+                    <div class="video-controls">
+                        <button class="control-btn" id="start-video">
+                            <span class="icon">&#x25B6;</span>
+                            开始检测
+                        </button>
+                        <button class="control-btn" id="stop-video" style="display:none">
+                            <span class="icon">&#x25A0;</span>
+                            停止检测
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 检测结果 -->
+            <div class="result-container" id="result-container" style="display:none">
+                <div class="result-header">
+                    <h2>检测结果</h2>
+                </div>
+                <div class="result-image">
+                    <img id="result-image" alt="检测结果">
+                </div>
+                <div class="result-stats" id="result-stats"></div>
+            </div>
+        </div>
+
+        <!-- 加载动画 -->
+        <div class="loading" id="loading" style="display:none">
+            <div class="spinner"></div>
+            <p>检测中...</p>
+        </div>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>口罩检测系统 &mdash; YOLOv8</p>
+        </footer>
+    </div>
+
+    <script src="../static/main.js?v=6.0"></script>
+    <script>
+        // 页面加载时检查服务器连通性
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 3000);
+                const response = await fetch('http://localhost:5000/api/test', {
+                    signal: controller.signal
+                });
+                clearTimeout(timeout);
+
+                if (response.ok) {
+                    showServerStatus('success', '服务器已连接', '检测功能可用');
+                } else {
+                    showServerError();
+                }
+            } catch (e) {
+                showServerError();
+            }
+        });
+
+        function showServerStatus(type, title, message) {
+            var el = document.createElement('div');
+            el.className = 'server-check ' + type;
+            el.innerHTML =
+                '<button class="close-btn" onclick="this.parentElement.remove()">&times;</button>' +
+                '<h3>' + title + '</h3>' +
+                '<p>' + message + '</p>';
+            document.body.appendChild(el);
+            setTimeout(function () {
+                if (el.parentElement) el.remove();
+            }, 4000);
+        }
+
+        function showServerError() {
+            var el = document.createElement('div');
+            el.className = 'server-check error';
+            el.innerHTML =
+                '<button class="close-btn" onclick="this.parentElement.remove()">&times;</button>' +
+                '<h3>服务器未运行</h3>' +
+                '<p>检测功能暂不可用</p>' +
+                '<p style="margin-top:8px">请先启动服务器：<code>python api.py</code></p>';
+            document.body.appendChild(el);
+
+            var btns = document.querySelectorAll('.mode-btn');
+            for (var i = 0; i < btns.length; i++) {
+                btns[i].classList.add('disabled');
+            }
+        }
+    </script>
+</body>
+</html>
